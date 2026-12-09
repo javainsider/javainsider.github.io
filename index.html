@@ -1,1 +1,261 @@
-<!DOCTYPE html><html><body><h1>Java Insider</h1><p>Smart Label — coming soon.</p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java Insider — Smart Label</title>
+  <meta name="description" content="Smart Label: a free, open-source Java library and visual Studio for designing and printing labels from JSON templates. Coming soon.">
+  <meta property="og:title" content="Java Insider — Smart Label">
+  <meta property="og:description" content="Design labels visually. Print them from Java. Free and open source.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='6' width='26' height='20' rx='4' fill='%23e76f2e'/><rect x='8' y='11' width='2' height='10' fill='white'/><rect x='12' y='11' width='1' height='10' fill='white'/><rect x='15' y='11' width='3' height='10' fill='white'/><rect x='20' y='11' width='1' height='10' fill='white'/><rect x='23' y='11' width='2' height='10' fill='white'/></svg>">
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --text: #1d1d1b;
+      --muted: #5f5e5a;
+      --border: #e4e1d8;
+      --accent: #e76f2e;
+      --accent-ink: #8a3a12;
+      --accent-soft: #fbe9de;
+      --code-bg: #1f2430;
+      --code-text: #e6e1d6;
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141412;
+        --surface: #1d1d1b;
+        --text: #f1efe8;
+        --muted: #b4b2a9;
+        --border: #34332f;
+        --accent: #f08a4b;
+        --accent-ink: #fbd3bb;
+        --accent-soft: #3a2316;
+        --code-bg: #0f1117;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    header { padding: 22px 0; border-bottom: 1px solid var(--border); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; }
+    .brand { font-weight: 700; font-size: 1.1rem; text-decoration: none; letter-spacing: -0.01em; }
+    .brand span { color: var(--accent); }
+    nav a { margin-left: 22px; text-decoration: none; color: var(--muted); font-size: 0.95rem; }
+    nav a:hover { color: var(--text); }
+
+    .hero { padding: 88px 0 72px; }
+    .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; }
+    .badge {
+      display: inline-block; font-size: 0.8rem; font-weight: 600;
+      background: var(--accent-soft); color: var(--accent-ink);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 20px;
+    }
+    h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 20px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lead { font-size: 1.15rem; color: var(--muted); max-width: 34rem; margin-bottom: 32px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+      text-decoration: none; border: 1px solid var(--border); background: var(--surface);
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--muted); }
+    .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    /* Label illustration */
+    .label {
+      background: #fff; color: #111; border-radius: 12px; padding: 22px;
+      border: 1px solid #ddd; box-shadow: 0 18px 40px -18px rgba(0,0,0,.35);
+      transform: rotate(-2deg); max-width: 360px; margin-left: auto;
+      font-family: system-ui, sans-serif;
+    }
+    .label-top { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 2px solid #111; }
+    .logo { width: 38px; height: 38px; border-radius: 8px; background: var(--accent); }
+    .label-top strong { display: block; font-size: 0.95rem; }
+    .label-top small { color: #666; font-size: 0.75rem; }
+    .label-mid { display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 0; }
+    .label-mid .name { font-size: 0.85rem; color: #444; }
+    .label-mid .price { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .qr {
+      width: 62px; height: 62px;
+      background:
+        linear-gradient(#111 0 0) 0 0/18px 18px no-repeat,
+        linear-gradient(#111 0 0) 100% 0/18px 18px no-repeat,
+        linear-gradient(#111 0 0) 0 100%/18px 18px no-repeat,
+        repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0/12px 12px;
+      border: 3px solid #fff; outline: 1px solid #ddd;
+    }
+    .barcode {
+      height: 54px;
+      background: repeating-linear-gradient(90deg,
+        #111 0 2px, #fff 2px 4px, #111 4px 5px, #fff 5px 8px,
+        #111 8px 11px, #fff 11px 12px, #111 12px 13px, #fff 13px 16px);
+    }
+    .label-sku { text-align: center; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8rem; letter-spacing: 0.25em; margin-top: 6px; }
+    .field { background: #fdeee4; color: #8a3a12; border-radius: 4px; padding: 0 4px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75em; }
+
+    section { padding: 72px 0; }
+    .section-head { max-width: 40rem; margin-bottom: 40px; }
+    h2 { font-size: 1.9rem; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .section-head p { color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; }
+    .card .ic {
+      width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink);
+      display: grid; place-items: center; font-weight: 700; margin-bottom: 16px; font-size: 1rem;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+    .step { border-top: 2px solid var(--text); padding-top: 18px; }
+    .step::before { counter-increment: s; content: "0" counter(s); font-size: 0.85rem; font-weight: 700; color: var(--accent); display: block; margin-bottom: 8px; }
+    .step h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .step p { color: var(--muted); font-size: 0.95rem; }
+
+    pre {
+      background: var(--code-bg); color: var(--code-text); border-radius: var(--radius);
+      padding: 26px; overflow-x: auto; font-size: 0.9rem; line-height: 1.7; margin-top: 40px;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    .k { color: #f0a36f; } .s { color: #a5d6a7; } .c { color: #8a8f9c; } .t { color: #8ec5ff; }
+
+    .signup {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 44px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+    }
+    .signup h2 { margin-bottom: 6px; }
+    .signup p { color: var(--muted); }
+
+    footer { padding: 36px 0 48px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .hero .wrap { grid-template-columns: 1fr; }
+      .label { margin: 8px auto 0; }
+      .grid, .steps { grid-template-columns: 1fr; }
+      nav a:not(.gh) { display: none; }
+      .signup { padding: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/">Java<span>Insider</span></a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a class="gh" href="https://github.com/javainsider/smart-label">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <span class="badge">Smart Label · Coming soon</span>
+          <h1>Design labels visually.<br><em>Print them from Java.</em></h1>
+          <p class="lead">Smart Label is a free, open-source Java library and visual Studio. Build a label template once, save it as JSON, and generate thousands of labels from your own data.</p>
+          <div class="cta">
+            <a class="btn primary" href="https://github.com/javainsider/smart-label">Star on GitHub</a>
+            <a class="btn" href="#how">See how it works</a>
+          </div>
+        </div>
+
+        <div class="label" aria-hidden="true">
+          <div class="label-top">
+            <div class="logo"></div>
+            <div><strong>Your Company</strong><small>Aisle 4 · Bay 12</small></div>
+          </div>
+          <div class="label-mid">
+            <div>
+              <div class="name">Product name <span class="field">{{name}}</span></div>
+              <div class="price">$4.99</div>
+            </div>
+            <div class="qr"></div>
+          </div>
+          <div class="barcode"></div>
+          <div class="label-sku">0 12345 67890 5</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Everything a label needs</h2>
+          <p>From shelf price tags to 4×6 shipping labels — one template format, many printers.</p>
+        </div>
+        <div class="grid">
+          <div class="card"><div class="ic">◫</div><h3>Visual Studio</h3><p>Drag and drop text, logos, barcodes and QR codes onto a canvas measured in real millimetres.</p></div>
+          <div class="card"><div class="ic">{ }</div><h3>JSON templates</h3><p>Every design is saved as a readable, versioned JSON file you can keep in Git and share.</p></div>
+          <div class="card"><div class="ic">▥</div><h3>Barcodes &amp; QR</h3><p>Code 128, EAN-13, UPC-A, QR and Data Matrix built in, sized correctly for your printer's DPI.</p></div>
+          <div class="card"><div class="ic">⇄</div><h3>Dynamic data</h3><p>Bind any element to a field. Format prices and dates, show items conditionally, repeat rows.</p></div>
+          <div class="card"><div class="ic">⎙</div><h3>Many outputs</h3><p>Render to PDF and PNG, or straight to thermal printer languages like ZPL and TSPL.</p></div>
+          <div class="card"><div class="ic">✓</div><h3>Free forever</h3><p>Apache 2.0 licensed. Use it in commercial products, modify it, and contribute back.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>How it works</h2>
+          <p>Design once in the Studio. Feed data from your application. Print.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><h3>Design</h3><p>Lay out your label in the Studio and declare the fields it needs — SKU, price, address, anything.</p></div>
+          <div class="step"><h3>Export</h3><p>Save the template as JSON. No code changes are needed when you add or edit templates.</p></div>
+          <div class="step"><h3>Generate</h3><p>Load the template in Java, pass your data, and get a PDF, image or printer-ready output.</p></div>
+        </div>
+
+<pre><span class="c">// Planned API — subject to change before the first release</span>
+<span class="t">LabelTemplate</span> template = <span class="t">LabelTemplates</span>.load(<span class="t">Path</span>.of(<span class="s">"shelf-label.json"</span>));
+
+<span class="k">byte</span>[] pdf = <span class="t">Renderers</span>.pdf().render(template, <span class="t">Map</span>.of(
+    <span class="s">"name"</span>,  <span class="s">"Organic Coffee 500g"</span>,
+    <span class="s">"price"</span>, <span class="s">4.99</span>,
+    <span class="s">"sku"</span>,   <span class="s">"012345678905"</span>
+));</pre>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="signup">
+          <div>
+            <h2>Follow along</h2>
+            <p>Smart Label is in early development. Watch the repository to get notified about the first release.</p>
+          </div>
+          <a class="btn primary" href="https://github.com/javainsider/smart-label">Watch on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Java Insider · Smart Label is open source under the Apache 2.0 License</span>
+      <span><a href="https://github.com/javainsider">github.com/javainsider</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
